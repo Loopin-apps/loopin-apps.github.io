@@ -326,3 +326,4 @@ GPU 없는 환경이라 절대값보다 상대 개선으로 볼 것.
 - Google Search Console·네이버 서치어드바이저 등록 준비. 검색 로봇을 모두 허용하는 `robots.txt`(사이트맵 위치 포함)와 `sitemap.xml`을 추가했다. 마지막 수정일은 2026-12-02. 페이지를 더하거나 주소를 바꾸면 `sitemap.xml`도 고친다.
 - 등록 절차(사용자): Google은 Search Console에서 `loopin.work`를 "도메인" 속성으로 등록(Cloudflare DNS에 TXT)하면 모든 하위 주소가 함께 등록된다. 네이버는 사이트마다 따로 등록하고, 받은 `naver-site-verification` 메타 태그를 이 사이트 `index.html`에 넣는다.
 - 위치: 저장소 루트 `robots.txt`, `sitemap.xml`(GitHub Pages가 그대로 배포).
+- 2026-12-03: 네이버 서치어드바이저 소유 확인 태그(`naver-site-verification`)를 `index.html` `<head>`에 넣음(`apps.loopin.work`용). 머지·배포 뒤 소유확인, 사이트맵 `https://apps.loopin.work/sitemap.xml` 제출.
