@@ -34,6 +34,14 @@
   const yearEl = $("#year"); if (yearEl) yearEl.textContent = new Date().getFullYear();
   if (SITE.contact) Object.assign($("#contact"), { href: SITE.contact, hidden: false });
 
+  // 언어(i18n.js). 영어 화면에서는 앱의 en 값을 보여주고, 토스 검색 안내에는 한국어 이름을 그대로 쓴다
+  const L = window.L || ((ko) => ko);
+  const EN = window.LANG === "en";
+  const TAGS_EN = window.TAGS_EN || {};
+  const nm = (a) => (EN && a.en?.name) || a.name;
+  const ds = (a) => (EN && a.en?.desc) || a.desc;
+  const nt = (a) => (EN && a.en ? a.en.note : a.note);
+  const tg = (t) => (EN && TAGS_EN[t]) || t;
   const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const iconHTML = (a) => (a.icon ? `<img src="${esc(a.icon)}" alt="" loading="lazy" />` : esc(a.emoji || "✨"));
 
@@ -46,11 +54,11 @@
         <div class="card-icon">${iconHTML(a)}</div>
         ${a.badge ? `<span class="badge">${esc(a.badge)}</span>` : ""}
       </div>
-      <h3>${esc(a.name)}</h3>
-      <span class="tag">#${esc(a.tag || "앱")}</span>
-      <p class="desc">${esc(a.desc)}</p>
-      ${a.note ? `<span class="note">${esc(a.note)}</span>` : ""}
-      <span class="card-cta">토스에서 열기
+      <h3>${esc(nm(a))}${EN && a.en ? ` <small class="ko-name" lang="ko">${esc(a.name)}</small>` : ""}</h3>
+      <span class="tag">#${esc(tg(a.tag || "앱"))}</span>
+      <p class="desc">${esc(ds(a))}</p>
+      ${nt(a) ? `<span class="note">${esc(nt(a))}</span>` : ""}
+      <span class="card-cta">${L("토스에서 열기", "Open in Toss")}
         <span class="arrow"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </span>
     </article>`).join("");
@@ -58,7 +66,7 @@
   /* ---------- 필터 ---------- */
   const tags = ["전체", ...new Set(APPS.map((a) => a.tag).filter(Boolean))];
   const filters = $("#filters");
-  filters.innerHTML = tags.map((t, i) => `<button class="chip${i ? "" : " active"}" role="tab" data-tag="${esc(t)}">${esc(t)}</button>`).join("");
+  filters.innerHTML = tags.map((t, i) => `<button class="chip${i ? "" : " active"}" role="tab" data-tag="${esc(t)}">${esc(tg(t))}</button>`).join("");
   filters.addEventListener("click", (e) => {
     const btn = e.target.closest(".chip");
     if (!btn) return;
@@ -69,14 +77,14 @@
   });
 
   /* ---------- 폰 목업 / 마키 / 통계 ---------- */
-  $("#phone-screen").innerHTML = `<div class="ps-title">${esc(SITE.name || "내 앱")}</div>` +
+  $("#phone-screen").innerHTML = `<div class="ps-title">${esc(SITE.name || L("내 앱", "My apps"))}</div>` +
     APPS.slice(0, 6).map((a, i) => `
       <div class="ps-item" style="animation-delay:${0.4 + i * 0.12}s">
         <span class="ic" style="background:linear-gradient(135deg,${a.colors?.[0]},${a.colors?.[1]})">${a.icon ? `<img src="${esc(a.icon)}" alt="" style="border-radius:12px">` : esc(a.emoji)}</span>
-        <span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span>
+        <span><b>${esc(nm(a))}</b><small>${esc(ds(a))}</small></span>
       </div>`).join("");
 
-  const words = APPS.map((a) => `<span>${esc(a.emoji || "")} ${esc(a.name)}</span>`).join("");
+  const words = APPS.map((a) => `<span>${esc(a.emoji || "")} ${esc(nm(a))}</span>`).join("");
   $("#marquee").innerHTML = words + words;
 
   const statEl = $("#stat-apps");
@@ -87,10 +95,10 @@
 
   /* ---------- 히어로 단어 순환 ---------- */
   const rot = $("#rotator");
-  const phrases = ["바로 실행", "가입 없이", "설치 없이"];
+  const phrases = EN ? ["open instantly", "need no sign-up", "need no install"] : ["바로 실행", "가입 없이", "설치 없이"];
   let pi = 0;
   // 글자가 무작위 한글로 뒤섞였다가 새 단어로 맞춰지는 스크램블 효과
-  const POOL = "가나다라마바사아자차카타파하토스앱매일운세달꿈별빛";
+  const POOL = EN ? "abcdefghijklmnopqrstuvwxyz" : "가나다라마바사아자차카타파하토스앱매일운세달꿈별빛";
   const scramble = (to) => {
     const from = rot.textContent, len = Math.max(from.length, to.length);
     const q = [...Array(len)].map((_, i) => ({ to: to[i] || "", start: Math.floor(Math.random() * 10), end: 10 + Math.floor(Math.random() * 14) }));
@@ -134,15 +142,15 @@
     showModal(a, "qr");
   };
   const DESC = {
-    qr: "휴대폰 카메라로 QR을 찍으면<br />토스에서 바로 열려요",
-    sheet: "토스 앱에서 바로 열려요",
-    fallback: "토스가 열리지 않았나요?<br />토스 앱을 설치한 뒤 다시 열어 주세요",
+    qr: L("휴대폰 카메라로 QR을 찍으면<br />토스에서 바로 열려요", "Scan the QR code with your phone camera<br />to open it in Toss"),
+    sheet: L("토스 앱에서 바로 열려요", "It opens right in the Toss app"),
+    fallback: L("토스가 열리지 않았나요?<br />토스 앱을 설치한 뒤 다시 열어 주세요", "Didn't Toss open?<br />Install the Toss app and try again"),
   };
   const showModal = (a, mode) => {
     current = a;
     const mobile = mode !== "qr";
     modal.classList.toggle("mobile", mobile);
-    $("#modal-title").textContent = a.name;
+    $("#modal-title").textContent = nm(a);
     $("#modal-desc").innerHTML = DESC[mode];
     const mi = $("#modal-icon");
     mi.innerHTML = iconHTML(a);
@@ -154,7 +162,7 @@
     qr.innerHTML = "";
     if (!mobile) {
       if (window.QRCode) new QRCode(qr, { text: shareLink(a), width: 368, height: 368, colorDark: "#0e0c1d", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
-      else qr.textContent = "QR을 불러오지 못했어요";
+      else qr.textContent = L("QR을 불러오지 못했어요", "Couldn't load the QR code");
     }
     modal.hidden = false;
     $(".modal-x").focus();
@@ -165,8 +173,8 @@
 
   const toast = (msg, ms = 1800) => { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), ms); };
   $("#copy-link").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(shareLink(current)); toast("링크를 복사했어요"); }
-    catch { toast("복사에 실패했어요"); }
+    try { await navigator.clipboard.writeText(shareLink(current)); toast(L("링크를 복사했어요", "Link copied")); }
+    catch { toast(L("복사에 실패했어요", "Couldn't copy the link")); }
   });
 
   grid.addEventListener("click", (e) => { const c = e.target.closest(".card"); if (c) openApp(APPS[c.dataset.i]); });
